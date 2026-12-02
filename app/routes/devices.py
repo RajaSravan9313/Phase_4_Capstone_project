@@ -2,6 +2,7 @@ from uuid import UUID, uuid4
 from collections.abc import Generator
 
 from fastapi import APIRouter, Depends, status
+import structlog
 from sqlalchemy.orm import Session
 
 from app.db.database import get_session
@@ -14,6 +15,7 @@ from app.services.probe import simulate_device_probe
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 alerts_router = APIRouter()
+logger = structlog.get_logger("netpulse.device.routes")
 
 
 def get_device_service(
@@ -46,6 +48,7 @@ def create_device(
     device_service: DeviceService = Depends(get_device_service, scope="function"),
 ) -> Device:
     registered_device = Device(id=uuid4(), **device.model_dump())
+    logger.info("device_registration_requested", device_id=str(registered_device.id))
     return device_service.register(registered_device)
 
 
