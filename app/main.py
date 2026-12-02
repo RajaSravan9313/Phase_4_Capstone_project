@@ -1,10 +1,22 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.db import models as db_models
+from app.db.database import engine
 from app.routes.devices import alerts_router, router as devices_router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
 
-app = FastAPI(title="Device API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    db_models.Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="Device API", version="1.0.0", lifespan=lifespan)
 app.include_router(devices_router)
 app.include_router(alerts_router)
 
