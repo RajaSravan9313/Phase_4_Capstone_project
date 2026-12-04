@@ -1,34 +1,96 @@
-# Device API
+# NetPulse
 
-NetPulse is a FastAPI modular monolith with SQLite-backed device and alert storage, structured JSON application logs, and per-request correlation IDs.
+**Network device inventory, alert tracking, and analytics**
 
-Install dependencies and start the development server:
+NetPulse is an incremental capstone project for exploring a network operations workflow. It combines a FastAPI backend, SQLite persistence, and a React dashboard to manage devices and turn alert history into useful health insights.
+
+## Features
+
+- Register devices and browse, search, or filter the inventory.
+- Track device status and alerts, with persistent SQLite storage.
+- Explore device distribution, alert totals, repeated-alert devices, and the latest alerts.
+- Trace API requests with correlation IDs and structured logs.
+- Inspect the interactive API documentation and run isolated backend tests.
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Backend | Python, FastAPI, Pydantic, Uvicorn |
+| Data | SQLite, SQLAlchemy |
+| Frontend | React, TypeScript, Vite, Lucide |
+| Testing and logging | pytest, HTTPX, structlog |
+
+## Hands-on Projects
+
+Each folder is an independent snapshot. Start with Hands-on 7 for the latest dashboard and analytics, or follow the exercises in order.
+
+| Exercise | Focus |
+| --- | --- |
+| [Hands-on 1](Handson_1/) | Device API and in-memory storage |
+| [Hands-on 2](Handson_2/) | Async device probing and repository contracts |
+| [Hands-on 3](Handson_3/) | SQLite persistence with SQLAlchemy |
+| [Hands-on 4](Handson_4/) | Structured logging and request tracing |
+| [Hands-on 5](Handson_5/) | Device inventory and filters |
+| [Hands-on 6](Handson_6/) | React device management dashboard |
+| [Hands-on 7](Handson_7/) | Advanced SQLite analytics and alert dashboard |
+
+## Requirements
+
+- Python 3.10 or later, with `pip` and virtual environment support.
+- Node.js 20 or later and npm for the React dashboard.
+- Git to clone the repository. SQLite is included with Python; no separate database server is needed.
+
+## Quick Start
+
+Clone the repository and run the latest version:
 
 ```bash
+git clone https://github.com/RajaSravan9313/Phase_4_Capstone_project.git
+cd Phase_4_Capstone_project/Handson_7
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
 ```
 
-The API documentation is available at `/docs`.
+On Windows PowerShell, create and activate the environment with `python -m venv .venv` and `.\.venv\Scripts\Activate.ps1`, then run the same install and Uvicorn commands. Keep the API running while using the dashboard.
 
-The device summary is available at `GET /devices/summary`, and the simulated asynchronous probe is available at `GET /devices/{device_id}/probe`. Device and alert data are stored in `netpulse.db` and persist when the application restarts.
-
-Run the sequential-versus-concurrent probe demonstration from this directory with:
+In a second terminal, start the frontend:
 
 ```bash
-python -m examples.async_probe_demo
+cd Phase_4_Capstone_project/Handson_7/frontend
+npm install
+npm run dev
 ```
 
-Run the SQLite CRUD demonstration with `python -m examples.sqlite_crud_demo`. It uses a temporary database and does not delete production records.
+| Service | Address |
+| --- | --- |
+| Dashboard | http://localhost:5173/ (or the URL shown by Vite) |
+| API documentation | http://127.0.0.1:8000/docs |
+| Device analytics | http://127.0.0.1:8000/analytics/devices |
 
-## Request tracing and logs
+## Demo Data
 
-Each response includes `X-Request-ID`. A caller may supply a 1-64 character value containing only letters, numbers, underscores, or hyphens; unsafe values are replaced with a generated ID. The same `request_id` appears in JSON logs for the request. A `device_id` identifies a stored device and remains the same across different requests, while a `request_id` identifies one HTTP request.
+After the API has started at least once, use an activated terminal in `Handson_7` to add optional demo data:
 
-Application log records include `event`, `level`, `timestamp`, and, for HTTP events, `request_id`. INFO records describe registration, status changes, alert creation, and completion. WARNING records describe handled missing/duplicate device errors. ERROR records describe unexpected exceptions and include safe stack-frame metadata without exception text.
+```bash
+python scripts/seed_devices.py
+python scripts/seed_demo_alerts.py
+```
 
-Never log request bodies, passwords, tokens, personal data, or nested sensitive structures. A last-resort processor masks top-level fields named `password`, `token`, `api_key`, `authorization`, or `secret`, regardless of case; developers must still avoid logging sensitive data in the first place.
+Both commands are repeatable. The alert script backs up the database before writing and creates clearly marked demo alerts linked to an existing device. Remove only those marked alerts with `python scripts/seed_demo_alerts.py --cleanup`; this also creates a backup. Existing devices and non-demo alerts are preserved.
 
-Uvicorn is the ASGI server and FastAPI is the ASGI application. ASGI supports async endpoints such as the simulated probe. This small lab uses synchronous SQLAlchemy lookups, including in the async probe route, which can briefly block an async event loop; production code should use a synchronous route for blocking database work or move the work to an async database driver. Older WSGI applications use a synchronous request/response interface and do not provide the same native async endpoint model.
+The local `netpulse.db` and its backups are not included in the repository. SQLite-based exercises use a database in their working directory, so run commands from the intended folder.
 
-# Phase_4_Capstone_project
+## Validation
+
+From `Handson_7`, run:
+
+```bash
+python -m pytest -q
+cd frontend
+npm run build
+```
+
+See the individual exercise READMEs for their own setup and examples.
