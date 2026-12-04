@@ -1,0 +1,23 @@
+{% extends 'devices/base.html' %}
+{% block title %}Devices{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">NETWORK OPERATIONS <span>/</span> DEVICES</p><h1>Device inventory</h1><p class="page-description">Find and review devices across your network.</p></div>
+    <a class="button primary" href="{% url 'admin:devices_device_add' %}"><span aria-hidden="true">+</span> Add device</a>
+</div>
+
+<section aria-labelledby="inventory-heading">
+    <div class="section-heading"><div><p class="section-kicker">YOUR NETWORK</p><h2 id="inventory-heading">All devices</h2></div><span class="section-note">{{ devices|length }} result{{ devices|length|pluralize }}</span></div>
+    <form class="filters" method="get" action="{% url 'devices:device_list' %}">
+        <div class="filter-search"><label for="search">Search</label><input id="search" type="search" name="search" value="{{ search }}" placeholder="Name, ID, IP or location"></div>
+        <div><label for="device-type">Device type</label><select id="device-type" name="device_type"><option value="">All types</option>{% for value, label in device_types %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="filter-actions"><button class="button primary" type="submit">Apply filters</button><a class="button secondary" href="{% url 'devices:device_list' %}">Clear</a></div>
+    </form>
+    {% if devices %}
+    <div class="table-wrap"><table><thead><tr><th>Device ID</th><th>Device name</th><th>Type</th><th>IP address</th><th>Status</th><th>Location</th><th>Created</th></tr></thead><tbody>
+        {% for device in devices %}<tr><td class="mono device-id">{{ device.device_id }}</td><td><strong>{{ device.device_name }}</strong></td><td>{{ device.device_type }}</td><td class="mono">{{ device.ip_address }}</td><td><span class="status {{ device.status|lower }}"><span class="status-dot {{ device.status|lower }}"></span>{{ device.status }}</span></td><td>{{ device.location }}</td><td>{{ device.created_at|date:'M j, Y' }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><strong>No devices found</strong><p>{% if search or selected_type or selected_status %}Try a different search or filter.{% else %}Your inventory is currently empty.{% endif %}</p>{% if search or selected_type or selected_status %}<a class="text-link" href="{% url 'devices:device_list' %}">Clear filters <span aria-hidden="true">&#8594;</span></a>{% else %}<a class="text-link" href="{% url 'admin:devices_device_add' %}">Add a device <span aria-hidden="true">&#8594;</span></a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}
