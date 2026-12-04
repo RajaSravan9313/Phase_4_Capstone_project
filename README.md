@@ -2,7 +2,7 @@
 
 **Network device inventory, alert tracking, and analytics**
 
-NetPulse is an incremental capstone project for exploring a network operations workflow. Hands-on 1-7 combine a FastAPI backend, SQLite persistence, and a React dashboard. Hands-on 8 independently rebuilds the device inventory with Django, SQLite, Django Admin, and server-rendered templates.
+NetPulse is an incremental capstone project for exploring a network operations workflow. Hands-on 1-7 combine a FastAPI backend, SQLite persistence, and a React dashboard. Hands-on 8 independently rebuilds the inventory with Django; Hands-on 9 continues the FastAPI/React application with authentication and role-based access.
 
 ## Features
 
@@ -23,7 +23,7 @@ NetPulse is an incremental capstone project for exploring a network operations w
 
 ## Hands-on Projects
 
-Each folder is an independent snapshot. Start with Hands-on 7 for FastAPI/React analytics or Hands-on 8 for the separate Django implementation.
+Each folder is an independent snapshot. Start with Hands-on 9 for secured FastAPI/React analytics or Hands-on 8 for the separate Django implementation.
 
 | Exercise | Focus |
 | --- | --- |
@@ -35,11 +35,12 @@ Each folder is an independent snapshot. Start with Hands-on 7 for FastAPI/React 
 | [Hands-on 6](Handson_6/) | React device management dashboard |
 | [Hands-on 7](Handson_7/) | Advanced SQLite analytics and alert dashboard |
 | [Hands-on 8](Handson_8/) | Independent Django device inventory, Admin, and templates |
+| [Hands-on 9](Handson_9/) | JWT login, role-based access, and secure coding |
 
 ## Requirements
 
 - Python 3.10 or later, with `pip` and virtual environment support.
-- Node.js 20 or later and npm for the React dashboard in Hands-on 5-7; not required for Hands-on 8.
+- Node.js 20 or later and npm for React in Hands-on 5-7 and 9; not required for Hands-on 8.
 - Git to clone the repository. SQLite is included with Python; no separate database server is needed.
 
 ## Quick Start
@@ -85,6 +86,8 @@ Both commands are repeatable. The alert script backs up the database before writ
 The local `netpulse.db` and its backups are not included in the repository. SQLite-based exercises use a database in their working directory, so run commands from the intended folder.
 
 For the independent Django application, follow the [Hands-on 8 setup](Handson_8/README.md). It uses its own `db.sqlite3`, Django Admin, and server-rendered dashboard; it does not reuse the earlier database or frontend.
+
+For JWT login and role-based access, follow the [Hands-on 9 setup](Handson_9/README.md). Configure demo passwords locally; never commit secrets or SQLite data.
 
 ## Validation
 
