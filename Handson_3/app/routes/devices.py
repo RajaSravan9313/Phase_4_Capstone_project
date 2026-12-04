@@ -1,0 +1,97 @@
+from uuid import UUID, uuid4
+from collections.abc import Generator
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.db.database import get_session
+from app.events import DeviceEvent
+from app.models import Device, DeviceCreate, DeviceProbeResult, DeviceStatusUpdate, DeviceSummary
+from app.repositories.contracts import DeviceRepository
+from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
+from app.services.device_service import DeviceService
+from app.services.probe import simulate_device_probe
+
+router = APIRouter(prefix="/devices", tags=["devices"])
+alerts_router = APIRouter()
+
+
+def get_device_service(
+    session: Session = Depends(get_session, scope="function"),
+) -> Generator[DeviceService, None, None]:
+    yield DeviceService(SQLAlchemyDeviceRepository(session))
+
+
+def get_device_repository(
+    session: Session = Depends(get_session, scope="function"),
+) -> Generator[DeviceRepository, None, None]:
+    yield SQLAlchemyDeviceRepository(session)
+
+
+@router.get("", response_model=list[Device])
+def list_devices(
+    device_service: DeviceService = Depends(get_device_service, scope="function"),
+) -> list[Device]:
+    return device_service.list()
+
+
+@router.post(
+    "",
+    response_model=Device,
+    status_code=status.HTTP_201_CREATED,
+    responses={status.HTTP_409_CONFLICT: {"description": "Device ID already exists"}},
+)
+def create_device(
+    device: DeviceCreate,
+    device_service: DeviceService = Depends(get_device_service, scope="function"),
+) -> Device:
+    registered_device = Device(id=uuid4(), **device.model_dump())
+    return device_service.register(registered_device)
+
+
+@router.get("/summary", response_model=DeviceSummary)
+def get_device_summary(
+    device_service: DeviceService = Depends(get_device_service, scope="function"),
+) -> DeviceSummary:
+    return device_service.get_device_summary()
+
+
+@router.get("/{device_id}/probe", response_model=DeviceProbeResult)
+async def probe_device(
+    device_id: UUID,
+    device_service: DeviceService = Depends(get_device_service, scope="function"),
+) -> DeviceProbeResult:
+    device = device_service.get(device_id)
+    return await simulate_device_probe(str(device.id))
+
+
+@router.get(
+    "/{device_id}",
+    response_model=Device,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Device not found"}},
+)
+def get_device(
+    device_id: UUID,
+    device_service: DeviceService = Depends(get_device_service, scope="function"),
+) -> Device:
+    return device_service.get(device_id)
+
+
+@router.patch(
+    "/{device_id}/status",
+    response_model=Device,
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Device not found"}},
+)
+def update_device_status(
+    device_id: UUID,
+    update: DeviceStatusUpdate,
+    device_service: DeviceService = Depends(get_device_service, scope="function"),
+) -> Device:
+    return device_service.update_status(device_id, update.status)
+
+
+@alerts_router.get("/alerts", response_model=list[DeviceEvent], tags=["alerts"])
+def list_alerts(
+    repository: DeviceRepository = Depends(get_device_repository, scope="function"),
+) -> list[DeviceEvent]:
+    return repository.list_alerts()
